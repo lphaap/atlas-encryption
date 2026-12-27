@@ -1,8 +1,15 @@
 #!/bin/sh
 # Unlocks the root disk during boot with a passphrase blob fetched from the sentries.
 # The normal passphrase prompt stays usable the whole time.
+# Retries quickly at first, then every 15 minutes without limit.
 . /etc/sentry-unlock/config
 export OPENSSL_CONF=/dev/null
+QUICK_ATTEMPTS=10
+QUICK_DELAY=3
+SLOW_DELAY=900
+attempt=0
+
+trap 'kill "$!" 2>/dev/null; exit 0' TERM
 
 has_address() {
     ip -4 addr show dev "$INTERFACE" | grep -q 'inet '
@@ -35,5 +42,10 @@ while :; do
         printf '%s' "$passphrase" | cryptroot-unlock && exit 0
     done
 
-    sleep 3
+    attempt=$((attempt + 1))
+    delay=$SLOW_DELAY
+    [ "$attempt" -lt "$QUICK_ATTEMPTS" ] && delay=$QUICK_DELAY
+    echo "attempt $attempt failed, next in ${delay}s"
+    sleep "$delay" &
+    wait "$!"
 done

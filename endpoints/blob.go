@@ -9,6 +9,7 @@ import (
 var blobVariables = map[string]string{
 	"atlas":     "ATLAS_BLOB",
 	"sentryone": "SENTRYONE_BLOB",
+	"sentrytwo": "SENTRYTWO_BLOB",
 }
 
 // Blob returns the encrypted passphrase of a client, which only that client can decrypt

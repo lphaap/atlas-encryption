@@ -4,7 +4,7 @@ The sentries return only an encrypted passphrase blob. The client holds the key 
 
 1. Create `/etc/sentry-unlock/config` from `client/config.sample` and a root-only key: `openssl rand -base64 32 > /etc/sentry-unlock/key`.
 2. Add a random passphrase to its own LUKS slot and encrypt it: `openssl enc -aes-256-cbc -pbkdf2 -salt -a -A -pass file:/etc/sentry-unlock/key`.
-3. Set the result as `ATLAS_BLOB` or `SENTRYONE_BLOB` in `.env` on the sentries and restart the service.
+3. Set the result as `ATLAS_BLOB`, `SENTRYONE_BLOB` or `SENTRYTWO_BLOB` in `.env` on the sentries and restart the service.
 4. Install the client files:
    - `client/sentry-unlock` to `/usr/local/sbin/sentry-unlock`
    - `client/hook` to `/etc/initramfs-tools/hooks/sentry-unlock`
