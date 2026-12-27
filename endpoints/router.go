@@ -13,6 +13,7 @@ func Router(app *fiber.App) *fiber.App {
 
 	app.Get("/", Welcome)
 	app.Get("/status", Status)
+	app.Get("/blob/:client", Blob)
 	
 	app.Get("/crypto/generate", crypto.Generate)
 	app.Post("/crypto/decrypt", crypto.Decrypt)

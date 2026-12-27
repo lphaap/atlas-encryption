@@ -1,3 +1,24 @@
+# LUKS Network Unlock
+
+The sentries return only an encrypted passphrase blob. The client holds the key that decrypts it, so the passphrase never crosses the network. The normal passphrase prompt stays usable during boot.
+
+1. Create `/etc/sentry-unlock/config` from `client/config.sample` and a root-only key: `openssl rand -base64 32 > /etc/sentry-unlock/key`.
+2. Add a random passphrase to its own LUKS slot and encrypt it: `openssl enc -aes-256-cbc -pbkdf2 -salt -a -A -pass file:/etc/sentry-unlock/key`.
+3. Set the result as `ATLAS_BLOB` or `SENTRYONE_BLOB` in `.env` on the sentries and restart the service.
+4. Install the client files:
+   - `client/sentry-unlock` to `/usr/local/sbin/sentry-unlock`
+   - `client/hook` to `/etc/initramfs-tools/hooks/sentry-unlock`
+   - `client/init-premount` to `/etc/initramfs-tools/scripts/init-premount/sentry-unlock`
+   - `client/init-bottom` to `/etc/initramfs-tools/scripts/init-bottom/sentry-unlock`
+5. Set `UMASK=0077` in `/etc/initramfs-tools/conf.d/umask`, because the boot image contains the key.
+6. Make sure `/etc/crypttab` has no `keyscript`, then run `update-initramfs -u`.
+
+After a boot, `/run/sentry-unlock.log` shows which sentry answered.
+
+---
+
+# Legacy: server-side decryption
+
 # LUKS Network Unlock Setup Guide
 
 This guide explains how to configure automatic LUKS disk encryption unlocking using the Atlas Encryption API when the machine is on a local network.

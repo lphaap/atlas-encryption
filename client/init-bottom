@@ -1,0 +1,13 @@
+#!/bin/sh
+PREREQ=""
+case "$1" in
+    prereqs) echo "$PREREQ"; exit 0 ;;
+esac
+
+. /etc/sentry-unlock/config
+
+kill "$(cat /run/sentry-unlock.pid)" 2>/dev/null
+ip addr flush dev "$INTERFACE"
+ip link set "$INTERFACE" down
+rm -f "/run/net-$INTERFACE.conf"
+exit 0
