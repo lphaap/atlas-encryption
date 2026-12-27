@@ -1,0 +1,39 @@
+#!/bin/sh
+# Unlocks the root disk during boot with a passphrase blob fetched from the sentries.
+# The normal passphrase prompt stays usable the whole time.
+. /etc/sentry-unlock/config
+export OPENSSL_CONF=/dev/null
+
+has_address() {
+    ip -4 addr show dev "$INTERFACE" | grep -q 'inet '
+}
+
+fetch_passphrase() {
+    wget -q -T 5 -O - "http://$1:8001/blob/$CLIENT" |
+        openssl enc -d -aes-256-cbc -pbkdf2 -a -A -pass file:/etc/sentry-unlock/key 2>/dev/null
+}
+
+opens_disk() {
+    printf '%s' "$1" | cryptsetup open --test-passphrase --key-file=- "$DISK" 2>/dev/null
+}
+
+ip link set "$INTERFACE" up
+while :; do
+    has_address || ipconfig -t 10 -c dhcp -d "$INTERFACE"
+
+    for server in $SERVERS; do
+        passphrase=$(fetch_passphrase "$server")
+        if [ -z "$passphrase" ]; then
+            echo "$server: no usable blob"
+            continue
+        fi
+        if ! opens_disk "$passphrase"; then
+            echo "$server: passphrase does not open $DISK"
+            continue
+        fi
+        echo "$server: passphrase verified"
+        printf '%s' "$passphrase" | cryptroot-unlock && exit 0
+    done
+
+    sleep 3
+done

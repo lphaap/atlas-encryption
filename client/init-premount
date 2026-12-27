@@ -1,0 +1,8 @@
+#!/bin/sh
+PREREQ="udev"
+case "$1" in
+    prereqs) echo "$PREREQ"; exit 0 ;;
+esac
+
+/usr/sbin/sentry-unlock </dev/null >/run/sentry-unlock.log 2>&1 &
+echo $! >/run/sentry-unlock.pid

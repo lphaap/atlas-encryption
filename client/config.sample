@@ -1,0 +1,4 @@
+CLIENT="atlas"
+INTERFACE="eno1"
+DISK="/dev/disk/by-uuid/<luks uuid>"
+SERVERS="<sentry one ip> <sentry two ip>"
